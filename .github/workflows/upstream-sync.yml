@@ -62,8 +62,11 @@ jobs:
       - name: Promote only qualified files, reject concurrent changes
         run: |
           git fetch origin main
-          test "$(git rev-parse origin/main)" = "$GITHUB_SHA"
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git merge-base --is-ancestor "$GITHUB_SHA" origin/main
+          # Allow concurrent documentation refresh only; managed snapshot and branding must be unchanged.
+          git diff --quiet "$GITHUB_SHA" origin/main -- . ':!README.md' ':!docs/upstream/**'
+          git checkout --detach origin/main
           # Qualified archive contains no .github or local automation files.
           python - <<'PY'
           import tarfile, pathlib, shutil
