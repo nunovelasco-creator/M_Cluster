@@ -1,5 +1,15 @@
 # M_Cluster
 
+<!-- M-DISTRIBUTION:BEGIN -->
+## M_STORE distribution
+
+**Status checked on 2026-12-17:** Version **0.19.12** is present in the central catalog (ID `cluster_themes`). Shared renderer 2.9.11; physical coexistence remains unverified.
+
+[Current catalog](https://github.com/nunovelasco-creator/M_STORE/blob/main/catalog.json) · [Sync status](https://github.com/nunovelasco-creator/M_STORE/blob/main/status.json) · [Integration policy](https://github.com/nunovelasco-creator/M_STORE/blob/main/UPSTREAM_POLICY.md)
+
+The live catalog takes precedence over this dated snapshot. Catalog inclusion does not establish physical MGU validation.
+<!-- M-DISTRIBUTION:END -->
+
 <!-- M-UPSTREAM-DOCS:BEGIN -->
 ## M_Cluster — adaptation of the original project
 
@@ -64,8 +74,8 @@
 
 ![M_Cluster](branding/icon.png)
 
-Adaptação independente de [Cluster Themes](https://github.com/bimmer-lab/apps/tree/bfecc14c23053159a461fe39f8977fa9686d66bf/apps/cluster_themes). Base aceite bfecc14c23053159a461fe39f8977fa9686d66bf; versão M 0.19.12. Nome e ícone próprios, código funcional preservado.
+Independent adaptation of [Cluster Themes](https://github.com/bimmer-lab/apps/tree/bfecc14c23053159a461fe39f8977fa9686d66bf/apps/cluster_themes). Accepted baseline bfecc14c23053159a461fe39f8977fa9686d66bf; M version 0.19.12. Custom name and icon; functional code preserved.
 
-[Manual original](apps/cluster_themes/README.md) · [README upstream](UPSTREAM_README.md) · [Licença upstream](LICENSE.upstream) · [M_STORE](https://github.com/nunovelasco-creator/M_STORE).
+[Original manual](apps/cluster_themes/README.md) · [README upstream](UPSTREAM_README.md) · [Upstream license](LICENSE.upstream) · [M_STORE](https://github.com/nunovelasco-creator/M_STORE).
 
-Qualificação automática de layouts, JavaScript e pacote sem SDK; teste físico no G31 pendente. Não instalar em simultâneo com o original. Utilizar Off para repor o quadrante BMW. Testar com o veículo parado.
+Automated qualification of layouts, JavaScript and SDK-free package; physical G31 testing pending. Do not install alongside the original. Use Off to restore the BMW instrument cluster. Test while stationary.
