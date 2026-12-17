@@ -1,0 +1,153 @@
+name: Mirror upstream documentation
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'upstream.json'
+      - '.github/workflows/upstream-docs.yml'
+  workflow_dispatch:
+  schedule:
+    - cron: '28 0,12 * * *'
+permissions:
+  contents: write
+concurrency:
+  group: m-cluster-upstream
+  cancel-in-progress: false
+jobs:
+  mirror:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Fetch and copy original documentation without executing upstream code
+        env:
+          UPSTREAM_REPO: 'bimmer-lab/apps'
+          SOURCE_README: 'apps/cluster_themes/README.md'
+          APP_ID: 'cluster_themes'
+          M_TITLE: 'M_Cluster'
+          M_CHANGES: 'Nome e ícone próprios. Margem transparente para o foco nativo; layout, lógica e funções originais preservados.'
+        run: |
+          set -euo pipefail
+          git clone --quiet --filter=blob:none --no-checkout "https://github.com/$UPSTREAM_REPO.git" /tmp/m-doc-source
+          python3 - <<'PY'
+          import html, json, os, re, subprocess, posixpath, urllib.parse
+          from pathlib import Path
+          up=os.environ['UPSTREAM_REPO']; app=os.environ['APP_ID']; source=os.environ['SOURCE_README']
+          title=os.environ['M_TITLE']; changes=os.environ['M_CHANGES']
+          state=json.loads(Path('upstream.json').read_text())
+          assert state['upstream']=='https://github.com/'+up+'.git'
+          sha=state.get('acceptedSha')
+          if not sha: raise SystemExit('Aguardar qualificação inicial')
+          assert re.fullmatch(r'[0-9a-f]{40}',sha)
+          def git(*args):
+              return subprocess.check_output(['git','-C','/tmp/m-doc-source',*args],timeout=90)
+          latest=git('rev-parse','HEAD').decode().strip()
+          assert re.fullmatch(r'[0-9a-f]{40}',latest)
+          # Installed documentation follows the accepted code baseline; newer original docs are labelled reference only.
+          dest=Path('docs/upstream')
+          dest.mkdir(parents=True,exist_ok=True)
+          assert not dest.is_symlink()
+          def read(ref,p):
+              return git('show',ref+':'+p)
+          def render(ref, filename, output):
+              original=read(ref,filename).decode('utf-8')
+              root=posixpath.dirname(filename)
+              def resolve(target,media=False):
+                  if not target or target.startswith(('#','http:','https:','mailto:','data:','//')): return target
+                  parsed=urllib.parse.urlsplit(target)
+                  rel=posixpath.normpath(posixpath.join(root,urllib.parse.unquote(parsed.path)))
+                  if rel.startswith(('../','/')) or rel=='.': return target
+                  encoded=urllib.parse.quote(rel,safe='/')
+                  if media and re.search(r'\.(png|jpe?g|gif|webp|svg|mp4|webm)$',rel,re.I):
+                      # Read immutable blobs, not executable scripts or symlinks.
+                      try:
+                          info=git('ls-tree',ref,'--',rel).decode()
+                          if not info.startswith('100'): raise ValueError('not regular file')
+                          blob=read(ref,rel)
+                          if len(blob)>12*1024*1024: raise ValueError('media too large')
+                          # Preserve original filename and directory structure under a pinned snapshot.
+                          local=dest/'media'/ref[:12]/rel
+                          local.parent.mkdir(parents=True,exist_ok=True)
+                          assert not local.is_symlink()
+                          local.write_bytes(blob)
+                          return urllib.parse.quote(posixpath.relpath(str(local),str(output.parent)),safe='/')
+                      except (subprocess.CalledProcessError,ValueError):
+                          return 'https://raw.githubusercontent.com/'+up+'/'+ref+'/'+encoded
+                  return 'https://github.com/'+up+'/blob/'+ref+'/'+encoded+('#'+parsed.fragment if parsed.fragment else '')
+              # Markdown images/links plus HTML image, video and source tags.
+              def md(m):
+                  return m.group(1)+resolve(m.group(2),m.group(1).startswith('!'))+m.group(3)
+              content=re.sub(r'(!?\[[^\]\n]*\]\()([^\s)]+)([^\n)]*\))',md,original)
+              content=re.sub(r'(?i)(\b(?:src|poster)=["\'])([^"\']+)(["\'])',lambda m:m.group(1)+resolve(m.group(2),True)+m.group(3),content)
+              content=re.sub(r'(?i)(\bhref=["\'])([^"\']+)(["\'])',lambda m:m.group(1)+resolve(m.group(2))+m.group(3),content)
+              header=f'# Documentação original — {title}\n\nOrigem: [{up}](https://github.com/{up}) · [commit {ref[:12]}](https://github.com/{up}/commit/{ref})\n\n> Reprodução da documentação original. Nomes, instruções e afirmações de validação referem-se à aplicação do autor original, não à versão M. Para instalar a versão M, utilizar o catálogo M_STORE. Créditos e licenças mantidos.\n\n'
+              output.write_text(header+content,encoding='utf-8')
+              return original
+          original=render(sha,source,dest/'README.md')
+          # Shared monorepo documentation contains descriptions and screenshots not present in the app directory.
+          if source!='README.md':
+              render(sha,'README.md',dest/'PROJECT-README.md')
+          if latest!=sha:
+              render(latest,source,dest/'LATEST-ORIGINAL.md')
+          else:
+              p=dest/'LATEST-ORIGINAL.md'
+              if p.exists(): p.unlink()
+          # Copy upstream licence into documentation directory; never replace the local licence.
+          (dest/'LICENSE.original').write_bytes(read(sha,'LICENSE'))
+          # Curate the original app description and gallery for the public entry page.
+          root_readme=read(sha,'README.md').decode('utf-8')
+          excerpts=[]
+          if app in ('edrive','dtc_scanner','redline','service'):
+              labels={'edrive':r'\*\*eDrive(?:[^*]*)\*\*','dtc_scanner':r'\*\*Fault Scanner\*\*','redline':r'\*\*Redline\*\*','service':r'\*\*Service\*\*'}[app]
+              for line in root_readme.splitlines():
+                  if line.startswith('|') and re.search(labels,line,re.I):
+                      excerpts.append(line.strip('|').strip())
+              for line in root_readme.splitlines():
+                  for media in re.findall(r'<img\s+[^>]*src="([^"]+)"[^>]*>',line,re.I):
+                      if app in media.lower() or (app=='service' and 'service' in media.lower()):
+                          url='https://raw.githubusercontent.com/'+up+'/'+sha+'/'+urllib.parse.quote(media,safe='/')
+                          excerpts.append(f'![Original {app} screenshot]({url})')
+          else:
+              excerpts.append('Temas personalizados do quadrante BMW, telemetria, seleção por modo de condução e mapa Waze nos temas suportados. Consultar o manual original para todas as opções e limitações.')
+              for name in ('cluster-gt3.png','cluster-m.png','cluster-sport.png','cluster-dyno.png'):
+                  excerpts.append('![Tema original '+name+'](https://raw.githubusercontent.com/'+up+'/'+sha+'/docs/images/'+name+')')
+          lines=['<!-- M-UPSTREAM-DOCS:BEGIN -->','## '+title+' — adaptação do projeto original','',
+                 '**Origem:** ['+up+'](https://github.com/'+up+') · [base aceite '+sha[:12]+'](https://github.com/'+up+'/commit/'+sha+')','',
+                 '**Alterações específicas da nossa aplicação:** '+changes,'',
+                 '**Instalação da versão M:** [M_STORE](https://github.com/nunovelasco-creator/M_STORE#estado-atual--current-status). Não instalar simultaneamente a versão original com o mesmo ID.','',
+                 '### Descrição e imagens do autor original','',
+                 '> As imagens e instruções originais documentam o upstream; não são garantia de que o layout M ou a validação física sejam idênticos.','']
+          for x in excerpts:
+              # Preserve inline images; render table descriptions as text instead of malformed table rows.
+              lines.append(x if x.startswith('![') else '- '+x.replace(' | ',' — '))
+              lines.append('')
+          lines+=['[Documentação e instruções originais completas](docs/upstream/README.md) · [Licença original](docs/upstream/LICENSE.original)']
+          if source!='README.md':
+              lines+=['[Manual do projeto original e galeria completa](docs/upstream/PROJECT-README.md)']
+          if latest!=sha:
+              lines+=['[Documentação original mais recente — ainda não necessariamente integrada](docs/upstream/LATEST-ORIGINAL.md)']
+          lines+=['','<!-- M-UPSTREAM-DOCS:END -->']
+          block='\n'.join(lines)
+          p=Path('README.md'); old=p.read_text(encoding='utf-8')
+          a='<!-- M-UPSTREAM-DOCS:BEGIN -->'; b='<!-- M-UPSTREAM-DOCS:END -->'
+          if old.count(a)==old.count(b)==1:
+              start=old.index(a); end=old.index(b,start)+len(b); new=old[:start]+block+old[end:]
+          elif a not in old and b not in old:
+              first,sep,rest=old.partition('\n')
+              new=first+'\n\n'+block+'\n\n'+rest.lstrip('\n')
+          else:
+              raise SystemExit('Upstream documentation markers malformed')
+          p.write_text(new,encoding='utf-8')
+          PY
+      - name: Commit only README and original documentation
+        run: |
+          git add README.md docs/upstream
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "docs: mirror original application documentation"
+          git push origin HEAD:main
