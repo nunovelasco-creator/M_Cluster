@@ -1,30 +1,30 @@
 # M_Cluster
 
 <!-- M-UPSTREAM-DOCS:BEGIN -->
-## M_Cluster — adaptação do projeto original
+## M_Cluster — adaptation of the original project
 
-**Origem:** [bimmer-lab/apps](https://github.com/bimmer-lab/apps) · [base aceite bfecc14c2305](https://github.com/bimmer-lab/apps/commit/bfecc14c23053159a461fe39f8977fa9686d66bf)
+**Upstream:** [bimmer-lab/apps](https://github.com/bimmer-lab/apps) · [accepted baseline bfecc14c2305](https://github.com/bimmer-lab/apps/commit/bfecc14c23053159a461fe39f8977fa9686d66bf)
 
-**Alterações específicas da nossa aplicação:** Nome e ícone próprios. Margem transparente para o foco nativo; layout, lógica e funções originais preservados.
+**M-specific changes:** Custom name and icon. Transparent margin for native focus; original layout, logic and functions preserved.
 
-**Instalação da versão M:** [M_STORE](https://github.com/nunovelasco-creator/M_STORE#estado-atual--current-status). Não instalar simultaneamente a versão original com o mesmo ID.
+**Installing the M edition:** [M_STORE](https://github.com/nunovelasco-creator/M_STORE#current-status). Do not install the original edition with the same ID at the same time.
 
-### Descrição e imagens do autor original
+### Original description and screenshots
 
-> As imagens e instruções originais documentam o upstream; não são garantia de que o layout M ou a validação física sejam idênticos.
+> Original screenshots and instructions describe the upstream project; they do not establish identical M layouts or physical validation.
 
-- Temas personalizados do quadrante BMW, telemetria, seleção por modo de condução e mapa Waze nos temas suportados. Consultar o manual original para todas as opções e limitações.
+- Custom BMW instrument cluster themes, telemetry, drive-mode selection and Waze maps in supported themes. See the original manual for options and limitations.
 
-![Tema original cluster-gt3.png](https://raw.githubusercontent.com/bimmer-lab/apps/bfecc14c23053159a461fe39f8977fa9686d66bf/docs/images/cluster-gt3.png)
+![Original theme cluster-gt3.png](https://raw.githubusercontent.com/bimmer-lab/apps/bfecc14c23053159a461fe39f8977fa9686d66bf/docs/images/cluster-gt3.png)
 
-![Tema original cluster-m.png](https://raw.githubusercontent.com/bimmer-lab/apps/bfecc14c23053159a461fe39f8977fa9686d66bf/docs/images/cluster-m.png)
+![Original theme cluster-m.png](https://raw.githubusercontent.com/bimmer-lab/apps/bfecc14c23053159a461fe39f8977fa9686d66bf/docs/images/cluster-m.png)
 
-![Tema original cluster-sport.png](https://raw.githubusercontent.com/bimmer-lab/apps/bfecc14c23053159a461fe39f8977fa9686d66bf/docs/images/cluster-sport.png)
+![Original theme cluster-sport.png](https://raw.githubusercontent.com/bimmer-lab/apps/bfecc14c23053159a461fe39f8977fa9686d66bf/docs/images/cluster-sport.png)
 
-![Tema original cluster-dyno.png](https://raw.githubusercontent.com/bimmer-lab/apps/bfecc14c23053159a461fe39f8977fa9686d66bf/docs/images/cluster-dyno.png)
+![Original theme cluster-dyno.png](https://raw.githubusercontent.com/bimmer-lab/apps/bfecc14c23053159a461fe39f8977fa9686d66bf/docs/images/cluster-dyno.png)
 
-[Documentação e instruções originais completas](docs/upstream/README.md) · [Licença original](docs/upstream/LICENSE.original)
-[Manual do projeto original e galeria completa](docs/upstream/PROJECT-README.md)
+[Full original documentation and instructions](docs/upstream/README.md) · [Original license](docs/upstream/LICENSE.original)
+[Original project manual and full gallery](docs/upstream/PROJECT-README.md)
 
 <!-- M-UPSTREAM-DOCS:END -->
 

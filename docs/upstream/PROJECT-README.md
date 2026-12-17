@@ -1,8 +1,8 @@
-# Documentação original — M_Cluster
+# Original documentation — M_Cluster
 
-Origem: [bimmer-lab/apps](https://github.com/bimmer-lab/apps) · [commit bfecc14c2305](https://github.com/bimmer-lab/apps/commit/bfecc14c23053159a461fe39f8977fa9686d66bf)
+Upstream: [bimmer-lab/apps](https://github.com/bimmer-lab/apps) · [commit bfecc14c2305](https://github.com/bimmer-lab/apps/commit/bfecc14c23053159a461fe39f8977fa9686d66bf)
 
-> Reprodução da documentação original. Nomes, instruções e afirmações de validação referem-se à aplicação do autor original, não à versão M. Para instalar a versão M, utilizar o catálogo M_STORE. Créditos e licenças mantidos.
+> Copy of the original documentation. Names, instructions and validation statements refer to the original application, not the M edition. Install the M edition using M_STORE. Credits and licenses retained.
 
 <h1 align="center">bimmer-lab apps</h1>
 
