@@ -1,0 +1,12 @@
+{
+  "upstream": "https://github.com/bimmer-lab/apps.git",
+  "branch": "main",
+  "referenceSha": "bfecc14c23053159a461fe39f8977fa9686d66bf",
+  "referenceVersion": "0.19.11",
+  "acceptedSha": null,
+  "distributionVersion": null,
+  "appId": "cluster_themes",
+  "displayName": "M_Cluster",
+  "rendererMin": "2.9.11",
+  "iconSha256": "28a6dee969c4e26d86f16b825975a64e9360554deb3ea32af08b98644d1651d0"
+}

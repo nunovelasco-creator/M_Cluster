@@ -1,0 +1,100 @@
+name: M_Cluster upstream qualification
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '23 0,12 * * *'
+  push:
+    branches: [main]
+    paths: ['upstream.json', 'branding/**', 'scripts/qualify.py', '.github/workflows/upstream-sync.yml']
+permissions: {}
+concurrency:
+  group: m-cluster-upstream
+  cancel-in-progress: false
+jobs:
+  qualify:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      ready: ${{ steps.qualify.outputs.ready }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Fetch canonical upstream history
+        run: git clone --no-checkout --filter=blob:none --single-branch --branch main https://github.com/bimmer-lab/apps.git "$RUNNER_TEMP/upstream"
+      - name: Qualify original and adapted snapshot (no write credentials)
+        id: qualify
+        env:
+          UPSTREAM_DIR: ${{ runner.temp }}/upstream
+          QUALIFY_DIR: ${{ runner.temp }}/qualified
+        run: |
+          python scripts/qualify.py
+          if test -f "$QUALIFY_DIR/snapshot.tar.gz"; then echo ready=true >> "$GITHUB_OUTPUT"; else echo ready=false >> "$GITHUB_OUTPUT"; fi
+      - uses: actions/upload-artifact@v4
+        if: steps.qualify.outputs.ready == 'true'
+        with:
+          name: qualified-cluster
+          path: |
+            ${{ runner.temp }}/qualified/snapshot.tar.gz
+            ${{ runner.temp }}/qualified/release/
+          if-no-files-found: error
+  promote:
+    needs: qualify
+    if: needs.qualify.outputs.ready == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+      - uses: actions/download-artifact@v4
+        with:
+          name: qualified-cluster
+          path: qualified
+      - name: Promote only qualified files, reject concurrent changes
+        run: |
+          git fetch origin main
+          test "$(git rev-parse origin/main)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          # Qualified archive contains no .github or local automation files.
+          python - <<'PY'
+          import tarfile, pathlib, shutil
+          allowed={'apps','shared','kit','bench','docs','mgu-repo.json','LICENSE.upstream','UPSTREAM_README.md','README.md','upstream.json','snapshot-manifest.json'}
+          with tarfile.open('qualified/snapshot.tar.gz') as t:
+              for m in t.getmembers():
+                  p=pathlib.PurePosixPath(m.name)
+                  if p.is_absolute() or '..' in p.parts or p.parts[0] not in allowed or not (m.isfile() or m.isdir()):
+                      raise ValueError(m.name)
+              for d in ['apps/cluster_themes','shared','kit','bench','docs/images']:
+                  if pathlib.Path(d).exists(): shutil.rmtree(d)
+              t.extractall('.',filter='data')
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add apps/cluster_themes shared kit bench docs mgu-repo.json LICENSE.upstream UPSTREAM_README.md README.md upstream.json snapshot-manifest.json
+          git commit -m "Integrate qualified M_Cluster upstream snapshot"
+          git push origin HEAD:main
+      - name: Publish verified SDK-free release and catalog
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ver="$(python -c 'import json;print(json.load(open("upstream.json"))["distributionVersion"])')"
+          tag="v$ver"
+          target="$(git rev-parse HEAD)"
+          if gh release view "$tag" >/dev/null 2>&1; then
+            echo "Version already exists; refusing to overwrite"; exit 1
+          fi
+          gh release create "$tag" qualified/release/*.tgz qualified/release/cluster_themes.png qualified/release/catalog.json --target "$target" --title "M_Cluster $ver" --notes "Automated qualification passed; physical G31 and overlay coexistence validation pending. SDK-free. See upstream.json."
+          if gh release view catalog >/dev/null 2>&1; then
+            gh release upload catalog qualified/release/catalog.json --clobber
+          else
+            gh release create catalog qualified/release/catalog.json --target "$target" --title "M_Cluster catalog" --notes "Verified release catalog; physical MGU validation pending." --latest=false
+          fi
