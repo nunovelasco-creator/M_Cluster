@@ -33,7 +33,7 @@
 
 > Secção gerada automaticamente a partir do código, releases e catálogo. Não implica validação física no MGU. As secções descritivas abaixo mantêm o histórico do projeto.
 
-- **Última alteração na main:** [27a1821b](https://github.com/nunovelasco-creator/M_Cluster/commit/27a1821b0435047d7c3494147acfc8120632536a) — 2026-12-17
+- **Última alteração na main:** [89a74133](https://github.com/nunovelasco-creator/M_Cluster/commit/89a741334ebeebf2b6c78adbbfe86f8da44901f8) — 2026-12-17
 - **Código e histórico:** [Commits](https://github.com/nunovelasco-creator/M_Cluster/commits/main) · [Releases](https://github.com/nunovelasco-creator/M_Cluster/releases) · [Testes / Actions](https://github.com/nunovelasco-creator/M_Cluster/actions)
 - **Base upstream registada:** [bfecc14c](https://github.com/bimmer-lab/apps/commit/bfecc14c23053159a461fe39f8977fa9686d66bf)
 
@@ -51,6 +51,8 @@
 
 ### Histórico recente / Recent changes
 
+- [89a74133](https://github.com/nunovelasco-creator/M_Cluster/commit/89a741334ebeebf2b6c78adbbfe86f8da44901f8) · 2026-12-17 — docs: mirror original application documentation
+- [9cd92440](https://github.com/nunovelasco-creator/M_Cluster/commit/9cd92440fc38bf5d3827ad44ad8edba6bc11aab1) · 2026-12-17 — Mirror accepted upstream documentation and images with provenance
 - [27a1821b](https://github.com/nunovelasco-creator/M_Cluster/commit/27a1821b0435047d7c3494147acfc8120632536a) · 2026-12-17 — Refresh M&#95;Cluster README automatically from source and release facts
 - [8ebfee02](https://github.com/nunovelasco-creator/M_Cluster/commit/8ebfee02d5d63deb7624f99638e3b30e539221f2) · 2026-12-17 — Integrate qualified M&#95;Cluster upstream snapshot
 - [41cf1f6e](https://github.com/nunovelasco-creator/M_Cluster/commit/41cf1f6e6f70ea0349362c0cb06b4954c9a56d90) · 2026-12-17 — Validate layouts against original staged runtime and packed kit
