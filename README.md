@@ -43,7 +43,7 @@ The live catalog takes precedence over this dated snapshot. Catalog inclusion do
 
 > Automatically generated from source, releases and catalog. This does not imply physical MGU validation. The descriptive sections below preserve project history.
 
-- **Latest change on main:** [09a5b6ad](https://github.com/nunovelasco-creator/M_Cluster/commit/09a5b6adeb1a297f2af18c628f8d9a98dc8efdff) — 2026-12-17
+- **Latest change on main:** [264019e2](https://github.com/nunovelasco-creator/M_Cluster/commit/264019e277f3e006f401e7147dfa7570781d92a6) — 2026-12-17
 - **Code and history:** [Commits](https://github.com/nunovelasco-creator/M_Cluster/commits/main) · [Releases](https://github.com/nunovelasco-creator/M_Cluster/releases) · [Tests / Actions](https://github.com/nunovelasco-creator/M_Cluster/actions)
 - **Recorded upstream baseline:** [bfecc14c](https://github.com/bimmer-lab/apps/commit/bfecc14c23053159a461fe39f8977fa9686d66bf)
 
@@ -61,6 +61,7 @@ The live catalog takes precedence over this dated snapshot. Catalog inclusion do
 
 ### Recent changes
 
+- [264019e2](https://github.com/nunovelasco-creator/M_Cluster/commit/264019e277f3e006f401e7147dfa7570781d92a6) · 2026-12-17 — Qualify approved premium launcher icon for 0.19.13 against accepted baseline
 - [09a5b6ad](https://github.com/nunovelasco-creator/M_Cluster/commit/09a5b6adeb1a297f2af18c628f8d9a98dc8efdff) · 2026-12-17 — docs: complete English-only README translation
 - [f1cdf66a](https://github.com/nunovelasco-creator/M_Cluster/commit/f1cdf66a004530c880fbdbdc07f04c401ff649fe) · 2026-12-17 — docs: mirror original application documentation
 - [976df947](https://github.com/nunovelasco-creator/M_Cluster/commit/976df94760ebbbdfbbdc9272063a37ccd0e33c2d) · 2026-12-17 — docs: keep generated English strings safe in Python templates
@@ -68,7 +69,6 @@ The live catalog takes precedence over this dated snapshot. Catalog inclusion do
 - [a706dafc](https://github.com/nunovelasco-creator/M_Cluster/commit/a706dafc94da4b47babe98872f89244935fb8cd0) · 2026-12-17 — docs: use English-only README content and templates
 - [ec0dcd4f](https://github.com/nunovelasco-creator/M_Cluster/commit/ec0dcd4f601499af6e4912dcd459d868990adac8) · 2026-12-17 — Preserve independent README and generated documentation on subsequent imports
 - [89a74133](https://github.com/nunovelasco-creator/M_Cluster/commit/89a741334ebeebf2b6c78adbbfe86f8da44901f8) · 2026-12-17 — docs: mirror original application documentation
-- [9cd92440](https://github.com/nunovelasco-creator/M_Cluster/commit/9cd92440fc38bf5d3827ad44ad8edba6bc11aab1) · 2026-12-17 — Mirror accepted upstream documentation and images with provenance
 
 <!-- M-DOCS:END -->
 
