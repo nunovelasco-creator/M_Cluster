@@ -33,7 +33,7 @@
 
 > Automatically generated from source, releases and catalog. This does not imply physical MGU validation. The descriptive sections below preserve project history.
 
-- **Latest change on main:** [93714717](https://github.com/nunovelasco-creator/M_Cluster/commit/93714717455456145c9812a5ec590e1620d5e787) — 2026-12-17
+- **Latest change on main:** [976df947](https://github.com/nunovelasco-creator/M_Cluster/commit/976df94760ebbbdfbbdc9272063a37ccd0e33c2d) — 2026-12-17
 - **Code and history:** [Commits](https://github.com/nunovelasco-creator/M_Cluster/commits/main) · [Releases](https://github.com/nunovelasco-creator/M_Cluster/releases) · [Tests / Actions](https://github.com/nunovelasco-creator/M_Cluster/actions)
 - **Recorded upstream baseline:** [bfecc14c](https://github.com/bimmer-lab/apps/commit/bfecc14c23053159a461fe39f8977fa9686d66bf)
 
@@ -51,6 +51,7 @@
 
 ### Recent changes
 
+- [976df947](https://github.com/nunovelasco-creator/M_Cluster/commit/976df94760ebbbdfbbdc9272063a37ccd0e33c2d) · 2026-12-17 — docs: keep generated English strings safe in Python templates
 - [93714717](https://github.com/nunovelasco-creator/M_Cluster/commit/93714717455456145c9812a5ec590e1620d5e787) · 2026-12-17 — docs: use English-only README content and templates
 - [a706dafc](https://github.com/nunovelasco-creator/M_Cluster/commit/a706dafc94da4b47babe98872f89244935fb8cd0) · 2026-12-17 — docs: use English-only README content and templates
 - [ec0dcd4f](https://github.com/nunovelasco-creator/M_Cluster/commit/ec0dcd4f601499af6e4912dcd459d868990adac8) · 2026-12-17 — Preserve independent README and generated documentation on subsequent imports
@@ -58,7 +59,6 @@
 - [9cd92440](https://github.com/nunovelasco-creator/M_Cluster/commit/9cd92440fc38bf5d3827ad44ad8edba6bc11aab1) · 2026-12-17 — Mirror accepted upstream documentation and images with provenance
 - [27a1821b](https://github.com/nunovelasco-creator/M_Cluster/commit/27a1821b0435047d7c3494147acfc8120632536a) · 2026-12-17 — Refresh M&#95;Cluster README automatically from source and release facts
 - [8ebfee02](https://github.com/nunovelasco-creator/M_Cluster/commit/8ebfee02d5d63deb7624f99638e3b30e539221f2) · 2026-12-17 — Integrate qualified M&#95;Cluster upstream snapshot
-- [41cf1f6e](https://github.com/nunovelasco-creator/M_Cluster/commit/41cf1f6e6f70ea0349362c0cb06b4954c9a56d90) · 2026-12-17 — Validate layouts against original staged runtime and packed kit
 
 <!-- M-DOCS:END -->
 
