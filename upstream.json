@@ -4,11 +4,11 @@
   "referenceSha": "bfecc14c23053159a461fe39f8977fa9686d66bf",
   "referenceVersion": "0.19.11",
   "acceptedSha": "bfecc14c23053159a461fe39f8977fa9686d66bf",
-  "distributionVersion": "0.19.13",
+  "distributionVersion": "0.19.14",
   "appId": "cluster_themes",
   "displayName": "M_Cluster",
   "rendererMin": "2.9.11",
-  "iconSha256": "6a7cb653c91e80cd2093af6021200e9afb64e946689865e47eecf0ae4d6ee807",
+  "iconSha256": "218ec0a1b5546d84239d8fcf9eb8b6706286775d73554c12d963221e9b798ca6",
   "upstreamVersion": "0.19.11",
   "approvedIconSha256": "218ec0a1b5546d84239d8fcf9eb8b6706286775d73554c12d963221e9b798ca6"
 }

@@ -1,8 +1,8 @@
 {
   "apps/cluster_themes/NOTICE": "6f313e340b2fb05e8745e1dddd411e212b4a8e0447e4a267c77f475cf32aede4",
   "apps/cluster_themes/README.md": "8449efd4888ebf8040cc86ad17b6ba20834dee2d1bf3bda89b9961b22522a899",
-  "apps/cluster_themes/app.json": "e03f4c4f84010f59d30e6756a81a9ee87675b16fdc6e628c1bf2a24d819f6aa0",
-  "apps/cluster_themes/icon.png": "6a7cb653c91e80cd2093af6021200e9afb64e946689865e47eecf0ae4d6ee807",
+  "apps/cluster_themes/app.json": "4f008138bb8d570f9f7c284a832bc4232fe853eb058c59c1bb57555099e285e4",
+  "apps/cluster_themes/icon.png": "218ec0a1b5546d84239d8fcf9eb8b6706286775d73554c12d963221e9b798ca6",
   "apps/cluster_themes/main.js": "81fbcf82033d654067ad56af227150fadc4ed9307dd477c20ba33918abc08aaf",
   "apps/cluster_themes/hud/fonts/head.json": "5898016270bdcf47d02528abab412d809562e320b6b9d2aae5e5828b181c3360",
   "apps/cluster_themes/hud/fonts/badge.json": "09ec960ab49f6335709acc5f47eaf5165eca832b42c12a609e5628c8f0afd975",
