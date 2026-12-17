@@ -93,7 +93,8 @@ def main():
     uv=version(source['version'])
     mv=max((uv[0],uv[1],uv[2]+1),tuple(list(version(C['distributionVersion']))[:2]+[version(C['distributionVersion'])[2]+1]) if old else (0,0,0))
     mv='.'.join(map(str,mv))
-    assert digest(ROOT/'branding/icon.png')==C['iconSha256']
+    assert digest(ROOT/'branding/icon.png')==C.get('approvedIconSha256',C['iconSha256'])
+    assert digest(ROOT/APP/'icon.png')==digest(ROOT/'branding/icon.png')
     orig=OUT/'original';shutil.copytree(SNAP,orig)
     source['title']=C['displayName'];source['version']=mv
     for screen in source['screens']:
@@ -106,7 +107,7 @@ def main():
     validate_layouts(orig);validate_layouts(candidate)
     assert original_js==modified_js, 'Functional JavaScript changed'
     # Keep code snapshot unmodified by build; preserve upstream documentation and license.
-    C.update(acceptedSha=sha,distributionVersion=mv,upstreamVersion=json.loads((orig/APP/'app.json').read_text())['version'])
+    C.update(iconSha256=digest(ROOT/'branding/icon.png'),acceptedSha=sha,distributionVersion=mv,upstreamVersion=json.loads((orig/APP/'app.json').read_text())['version'])
     save(SNAP/'upstream.json',C);save(SNAP/'snapshot-manifest.json',inventory(SNAP))
     # The independent README is maintained by docs-sync/upstream-docs; never overwrite local documentation.
     release=OUT/'release';release.mkdir()
