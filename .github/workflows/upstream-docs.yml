@@ -29,7 +29,7 @@ jobs:
           SOURCE_README: 'apps/cluster_themes/README.md'
           APP_ID: 'cluster_themes'
           M_TITLE: 'M_Cluster'
-          M_CHANGES: 'Nome e ícone próprios. Margem transparente para o foco nativo; layout, lógica e funções originais preservados.'
+          M_CHANGES: 'Custom name and icon. Transparent margin for native focus; original layout, logic and functions preserved.'
         run: |
           set -euo pipefail
           git clone --quiet --filter=blob:none --no-checkout "https://github.com/$UPSTREAM_REPO.git" /tmp/m-doc-source
@@ -84,7 +84,7 @@ jobs:
               content=re.sub(r'(!?\[[^\]\n]*\]\()([^\s)]+)([^\n)]*\))',md,original)
               content=re.sub(r'(?i)(\b(?:src|poster)=["\'])([^"\']+)(["\'])',lambda m:m.group(1)+resolve(m.group(2),True)+m.group(3),content)
               content=re.sub(r'(?i)(\bhref=["\'])([^"\']+)(["\'])',lambda m:m.group(1)+resolve(m.group(2))+m.group(3),content)
-              header=f'# Documentação original — {title}\n\nOrigem: [{up}](https://github.com/{up}) · [commit {ref[:12]}](https://github.com/{up}/commit/{ref})\n\n> Reprodução da documentação original. Nomes, instruções e afirmações de validação referem-se à aplicação do autor original, não à versão M. Para instalar a versão M, utilizar o catálogo M_STORE. Créditos e licenças mantidos.\n\n'
+              header=f'# Original documentation — {title}\n\nUpstream: [{up}](https://github.com/{up}) · [commit {ref[:12]}](https://github.com/{up}/commit/{ref})\n\n> Copy of the original documentation. Names, instructions and validation statements refer to the original author's application, not the M edition. Install the M edition using M_STORE. Credits and licenses retained.\n\n'
               output.write_text(header+content,encoding='utf-8')
               return original
           original=render(sha,source,dest/'README.md')
@@ -112,24 +112,24 @@ jobs:
                           url='https://raw.githubusercontent.com/'+up+'/'+sha+'/'+urllib.parse.quote(media,safe='/')
                           excerpts.append(f'![Original {app} screenshot]({url})')
           else:
-              excerpts.append('Temas personalizados do quadrante BMW, telemetria, seleção por modo de condução e mapa Waze nos temas suportados. Consultar o manual original para todas as opções e limitações.')
+              excerpts.append('Custom BMW instrument cluster themes, telemetry, drive-mode selection and Waze maps in supported themes. See the original manual for options and limitations.')
               for name in ('cluster-gt3.png','cluster-m.png','cluster-sport.png','cluster-dyno.png'):
-                  excerpts.append('![Tema original '+name+'](https://raw.githubusercontent.com/'+up+'/'+sha+'/docs/images/'+name+')')
-          lines=['<!-- M-UPSTREAM-DOCS:BEGIN -->','## '+title+' — adaptação do projeto original','',
-                 '**Origem:** ['+up+'](https://github.com/'+up+') · [base aceite '+sha[:12]+'](https://github.com/'+up+'/commit/'+sha+')','',
-                 '**Alterações específicas da nossa aplicação:** '+changes,'',
-                 '**Instalação da versão M:** [M_STORE](https://github.com/nunovelasco-creator/M_STORE#estado-atual--current-status). Não instalar simultaneamente a versão original com o mesmo ID.','',
-                 '### Descrição e imagens do autor original','',
-                 '> As imagens e instruções originais documentam o upstream; não são garantia de que o layout M ou a validação física sejam idênticos.','']
+                  excerpts.append('![Original theme '+name+'](https://raw.githubusercontent.com/'+up+'/'+sha+'/docs/images/'+name+')')
+          lines=['<!-- M-UPSTREAM-DOCS:BEGIN -->','## '+title+' — adaptation of the original project','',
+                 '**Upstream:** ['+up+'](https://github.com/'+up+') · [accepted baseline '+sha[:12]+'](https://github.com/'+up+'/commit/'+sha+')','',
+                 '**M-specific changes:** '+changes,'',
+                 '**Installing the M edition:** [M_STORE](https://github.com/nunovelasco-creator/M_STORE#current-status). Do not install the original edition with the same ID at the same time.','',
+                 '### Original author's description and screenshots','',
+                 '> Original screenshots and instructions describe the upstream project; they do not establish identical M layouts or physical validation.','']
           for x in excerpts:
               # Preserve inline images; render table descriptions as text instead of malformed table rows.
               lines.append(x if x.startswith('![') else '- '+x.replace(' | ',' — '))
               lines.append('')
-          lines+=['[Documentação e instruções originais completas](docs/upstream/README.md) · [Licença original](docs/upstream/LICENSE.original)']
+          lines+=['[Full original documentation and instructions](docs/upstream/README.md) · [Original license](docs/upstream/LICENSE.original)']
           if source!='README.md':
-              lines+=['[Manual do projeto original e galeria completa](docs/upstream/PROJECT-README.md)']
+              lines+=['[Original project manual and full gallery](docs/upstream/PROJECT-README.md)']
           if latest!=sha:
-              lines+=['[Documentação original mais recente — ainda não necessariamente integrada](docs/upstream/LATEST-ORIGINAL.md)']
+              lines+=['[Latest original documentation — not necessarily integrated](docs/upstream/LATEST-ORIGINAL.md)']
           lines+=['','<!-- M-UPSTREAM-DOCS:END -->']
           block='\n'.join(lines)
           p=Path('README.md'); old=p.read_text(encoding='utf-8')
