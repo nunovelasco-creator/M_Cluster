@@ -1,0 +1,155 @@
+name: Refresh M project documentation
+on:
+  push:
+    branches: [main]
+  release:
+    types: [published, edited]
+  workflow_dispatch:
+  schedule:
+    - cron: '39 * * * *'
+permissions:
+  contents: write
+concurrency:
+  group: m-cluster-upstream
+  cancel-in-progress: false
+jobs:
+  readme:
+    if: github.ref == 'refs/heads/main' || github.event_name == 'release'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Refresh managed README section from repository facts
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json, os, re, subprocess, urllib.parse
+          from pathlib import Path
+          repo=os.environ['GITHUB_REPOSITORY']
+          owner,name=repo.split('/')
+          assert owner=='nunovelasco-creator'
+          def git(*args):
+              return subprocess.check_output(['git',*args],text=True).strip()
+          def safe(value, limit=180):
+              # Escape HTML/Markdown, including links, mentions, and table separators.
+              value=' '.join(str(value).split())[:limit]
+              return ''.join(f'&#{ord(c)};' if c in '&<>[]()|*_`~!@\\#' else c for c in value)
+          def link(label,path):
+              return '['+safe(label)+'](https://github.com/'+repo+'/'+path+')'
+          def read_json(path):
+              return json.loads(Path(path).read_text(encoding='utf-8'))
+          docs_subject='docs: refresh managed M project documentation'
+          records=[]
+          for line in git('log','--first-parent','-n','80','--format=%H%x1f%cs%x1f%s').splitlines():
+              parts=line.split('\x1f',2)
+              if len(parts)!=3 or parts[2]==docs_subject:
+                  continue
+              records.append(parts)
+              if len(records)==8: break
+          lines=['<!-- M-DOCS:BEGIN -->','## Estado atual / Current status','',
+                 '> Secção gerada automaticamente a partir do código, releases e catálogo. Não implica validação física no MGU. As secções descritivas abaixo mantêm o histórico do projeto.','']
+          if records:
+              sha,date,_=records[0]
+              lines.append('- **Última alteração na main:** '+link(sha[:8],'commit/'+sha)+' — '+date)
+          lines.append('- **Código e histórico:** '+link('Commits','commits/main')+' · '+link('Releases','releases')+' · '+link('Testes / Actions','actions'))
+          specs={
+              'M_Tube':['apps/m_tube/app.json','v2/package.json'],
+              'M_Vision-AI-':['apps/m_vision/app.json'],
+              'M_Cockpit-Plus':['apps/id7_cockpit_plus/app.json'],
+              'M_Redline':['apps/redline/app.json'],
+              'M_eDRIVE':['apps/edrive/app.json'],
+              'M_Healt':['apps/car_vitals/app.json'],
+              'M_Service':['apps/service/app.json'],
+              'M_Cluster':['apps/cluster_themes/app.json'],
+              'M_Hub':['M_Hub.csproj'],
+          }
+          versions=[]
+          for p in specs.get(name,[]):
+              if not Path(p).is_file(): continue
+              if p.endswith('.csproj'):
+                  import xml.etree.ElementTree as ET
+                  t=ET.parse(p)
+                  v=next((x.text for x in t.iter() if x.tag.split('}')[-1] in ('Version','VersionPrefix') and x.text),None)
+                  title='M_Hub'
+              else:
+                  s=read_json(p); v=s.get('version'); title=s.get('title') or s.get('name') or p
+              if v: versions.append((title,v,p))
+          state=Path('upstream-sync-state.json')
+          if state.is_file():
+              s=read_json(state)
+              upstream=s.get('upstream',''); sha=s.get('commit','')
+              if re.fullmatch(r'[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+',upstream) and re.fullmatch(r'[a-f0-9]{40}',sha):
+                  lines.append('- **Base upstream registada:** ['+sha[:8]+'](https://github.com/'+upstream+'/commit/'+sha+')')
+              if name=='M_FaultScanner' and s.get('version'):
+                  versions.append(('M_FaultScanner (baseline registada)',s['version'],'upstream-sync-state.json'))
+          if name=='M_Cluster' and Path('upstream.json').is_file():
+              sha=read_json('upstream.json').get('acceptedSha')
+              if sha and re.fullmatch(r'[a-f0-9]{40}',sha):
+                  lines.append('- **Base upstream registada:** ['+sha[:8]+'](https://github.com/bimmer-lab/apps/commit/'+sha+')')
+          if versions:
+              lines+=['','### Versões no código / Source versions','','| Componente | Versão | Fonte |','|---|---|---|']
+              for title,v,p in versions:
+                  lines.append('| '+safe(title)+' | '+safe(v)+' | '+link('Manifesto','blob/main/'+p)+' |')
+          if name=='M_STORE':
+              catalog=read_json('catalog.json')
+              lines+=['','### Catálogo M_STORE — estado publicado','','| Aplicação / componente | Versão | Estado |','|---|---|---|']
+              for c in catalog.get('components',[]):
+                  lines.append('| '+safe(c.get('title',c['id']))+' | '+safe(c['version'])+' | '+('Dependência' if c.get('kind')=='tool' else 'Disponível no catálogo')+' |')
+              for c in catalog.get('offers',[]):
+                  lines.append('| '+safe(c.get('title',c['id']))+' | — | '+safe(c.get('status','Pendente'))+' |')
+              lines+=['','[Catálogo JSON](catalog.json) · [Estado da sincronização](status.json) · [Política upstream](UPSTREAM_POLICY.md) · [Canal de instalação](https://github.com/'+repo+'/releases/tag/catalog)']
+          else:
+              lines+=['','### Publicações recentes / Recent releases','']
+              releases=json.loads(subprocess.check_output(['gh','api','repos/'+repo+'/releases?per_page=30'],text=True,timeout=60))
+              public=[r for r in releases if not r.get('draft') and r.get('published_at') and r.get('tag_name')!='catalog']
+              public.sort(key=lambda r:r['published_at'],reverse=True)
+              if not public:
+                  lines.append('Ainda não há releases versionadas publicadas neste repositório.')
+              for r in public[:5]:
+                  tag=r['tag_name']; date=r['published_at'][:10]
+                  lines.append('- '+link(tag,'releases/tag/'+urllib.parse.quote(tag,safe=''))+' — '+safe(date)+(' · pré-release' if r.get('prerelease') else ''))
+              if any(r.get('tag_name')=='catalog' and not r.get('draft') for r in releases):
+                  lines.append('- '+link('Catálogo de instalação','releases/tag/catalog'))
+              lines.append('- [Consultar versões efetivamente disponíveis na M_STORE](https://github.com/'+owner+'/M_STORE#estado-atual--current-status)')
+          lines+=['','### Histórico recente / Recent changes','']
+          for sha,date,subject in records:
+              lines.append('- '+link(sha[:8],'commit/'+sha)+' · '+date+' — '+safe(subject))
+          lines+=['','<!-- M-DOCS:END -->']
+          block='\n'.join(lines)
+          p=Path('README.md')
+          old=p.read_text(encoding='utf-8') if p.exists() else '# '+name+'\n'
+          start='<!-- M-DOCS:BEGIN -->'; end='<!-- M-DOCS:END -->'
+          if old.count(start)==1 and old.count(end)==1:
+              a=old.index(start); b=old.index(end,a)+len(end)
+              result=old[:a]+block+old[b:]
+          elif start not in old and end not in old:
+              # Insert near the top, retaining the original prose, galleries and credits.
+              first,sep,rest=old.partition('\n')
+              if first.startswith('# '):
+                  # Keep the heading independent of historical version labels.
+                  if name=='M_Cockpit-Plus': first='# M_Cockpit Plus'
+                  elif name=='M_Vision-AI-': first='# M_Vision AI — ADAS Fusion Engine'
+                  result=first+'\n\n'+block+'\n\n'+rest.lstrip('\n')
+              else:
+                  result='# '+name+'\n\n'+block+'\n\n'+old
+          else:
+              raise SystemExit('README markers malformed; manual review required')
+          if result!=old:
+              p.write_text(result,encoding='utf-8')
+          PY
+      - name: Commit only the generated README
+        run: |
+          set -euo pipefail
+          git add README.md
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "docs: refresh managed M project documentation"
+          # Never force-push or overwrite a concurrent code or documentation change.
+          git push origin HEAD:main
