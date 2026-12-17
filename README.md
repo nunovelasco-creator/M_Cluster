@@ -1,5 +1,33 @@
 # M_Cluster
 
+<!-- M-UPSTREAM-DOCS:BEGIN -->
+## M_Cluster — adaptação do projeto original
+
+**Origem:** [bimmer-lab/apps](https://github.com/bimmer-lab/apps) · [base aceite bfecc14c2305](https://github.com/bimmer-lab/apps/commit/bfecc14c23053159a461fe39f8977fa9686d66bf)
+
+**Alterações específicas da nossa aplicação:** Nome e ícone próprios. Margem transparente para o foco nativo; layout, lógica e funções originais preservados.
+
+**Instalação da versão M:** [M_STORE](https://github.com/nunovelasco-creator/M_STORE#estado-atual--current-status). Não instalar simultaneamente a versão original com o mesmo ID.
+
+### Descrição e imagens do autor original
+
+> As imagens e instruções originais documentam o upstream; não são garantia de que o layout M ou a validação física sejam idênticos.
+
+- Temas personalizados do quadrante BMW, telemetria, seleção por modo de condução e mapa Waze nos temas suportados. Consultar o manual original para todas as opções e limitações.
+
+![Tema original cluster-gt3.png](https://raw.githubusercontent.com/bimmer-lab/apps/bfecc14c23053159a461fe39f8977fa9686d66bf/docs/images/cluster-gt3.png)
+
+![Tema original cluster-m.png](https://raw.githubusercontent.com/bimmer-lab/apps/bfecc14c23053159a461fe39f8977fa9686d66bf/docs/images/cluster-m.png)
+
+![Tema original cluster-sport.png](https://raw.githubusercontent.com/bimmer-lab/apps/bfecc14c23053159a461fe39f8977fa9686d66bf/docs/images/cluster-sport.png)
+
+![Tema original cluster-dyno.png](https://raw.githubusercontent.com/bimmer-lab/apps/bfecc14c23053159a461fe39f8977fa9686d66bf/docs/images/cluster-dyno.png)
+
+[Documentação e instruções originais completas](docs/upstream/README.md) · [Licença original](docs/upstream/LICENSE.original)
+[Manual do projeto original e galeria completa](docs/upstream/PROJECT-README.md)
+
+<!-- M-UPSTREAM-DOCS:END -->
+
 <!-- M-DOCS:BEGIN -->
 ## Estado atual / Current status
 
