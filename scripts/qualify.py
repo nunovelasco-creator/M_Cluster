@@ -72,6 +72,11 @@ def main():
     if old:
         expected=json.loads((ROOT/'snapshot-manifest.json').read_text())
         actual=inventory(ROOT)
+        # Only the explicitly approved launcher icon may differ from the accepted snapshot.
+        icon_path=str(APP/'icon.png')
+        approved=C.get('approvedIconSha256',C['iconSha256'])
+        if actual.get(icon_path)==approved and digest(ROOT/'branding/icon.png')==approved and expected.get(icon_path)==C['iconSha256']:
+            expected[icon_path]=approved
         if expected!=actual: raise ValueError('Local modifications overlap managed snapshot: '+str(sorted(k for k in set(expected)|set(actual) if expected.get(k)!=actual.get(k))))
         branding_changed = digest(ROOT/APP/'icon.png') != C['iconSha256']
         sha=old if branding_changed else run('git','rev-parse','refs/remotes/origin/main',cwd=UP,capture_output=True,text=True).stdout.strip()
