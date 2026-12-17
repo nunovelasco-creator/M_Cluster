@@ -107,7 +107,7 @@ def main():
     # Keep code snapshot unmodified by build; preserve upstream documentation and license.
     C.update(acceptedSha=sha,distributionVersion=mv,upstreamVersion=json.loads((orig/APP/'app.json').read_text())['version'])
     save(SNAP/'upstream.json',C);save(SNAP/'snapshot-manifest.json',inventory(SNAP))
-    (SNAP/'README.md').write_text('# M_Cluster\n\n![M_Cluster](branding/icon.png)\n\nAdaptação independente de [Cluster Themes](https://github.com/bimmer-lab/apps/tree/'+sha+'/apps/cluster_themes). Base aceite '+sha+'; versão M '+mv+'. Nome e ícone próprios, código funcional preservado.\n\n[Manual original](apps/cluster_themes/README.md) · [README upstream](UPSTREAM_README.md) · [Licença upstream](LICENSE.upstream) · [M_STORE](https://github.com/nunovelasco-creator/M_STORE).\n\nQualificação automática de layouts, JavaScript e pacote sem SDK; teste físico no G31 pendente. Não instalar em simultâneo com o original. Utilizar Off para repor o quadrante BMW. Testar com o veículo parado.\n')
+    # The independent README is maintained by docs-sync/upstream-docs; never overwrite local documentation.
     release=OUT/'release';release.mkdir()
     shutil.copyfile(artifact,release/artifact.name)
     icon=release/'cluster_themes.png';shutil.copyfile(ROOT/'branding/icon.png',icon)
