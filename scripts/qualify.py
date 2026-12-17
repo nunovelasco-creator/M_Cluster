@@ -73,8 +73,9 @@ def main():
         expected=json.loads((ROOT/'snapshot-manifest.json').read_text())
         actual=inventory(ROOT)
         if expected!=actual: raise ValueError('Local modifications overlap managed snapshot: '+str(sorted(k for k in set(expected)|set(actual) if expected.get(k)!=actual.get(k))))
-        sha=run('git','rev-parse','refs/remotes/origin/main',cwd=UP,capture_output=True,text=True).stdout.strip()
-        if sha==old: print('Already synchronized');return
+        branding_changed = digest(ROOT/APP/'icon.png') != C['iconSha256']
+        sha=old if branding_changed else run('git','rev-parse','refs/remotes/origin/main',cwd=UP,capture_output=True,text=True).stdout.strip()
+        if sha==old and not branding_changed: print('Already synchronized');return
         run('git','merge-base','--is-ancestor',old,sha,cwd=UP)
         changed=run('git','diff','--name-only',old,sha,cwd=UP,capture_output=True,text=True).stdout.splitlines()
         # Shared engine/kit changes require explicit review rather than silently updating a common runtime.
