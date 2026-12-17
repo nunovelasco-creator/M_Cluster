@@ -41,7 +41,7 @@ def archive(sha,target):
     (target/'README.md').rename(target/'UPSTREAM_README.md')
 def validate_layouts(stage):
     # Reuse the original validator, without modifying app/shared/kit source.
-    run('node','-e',"""const fs=require('fs'),path=require('path'),L=require('./shared/layouts');const v=Object.create(L.prototype);v.size=[1920,720];const d='apps/cluster_themes/hud/layouts';const files=fs.readdirSync(d).filter(x=>x.endsWith('.json'));if(!files.length)throw Error('No layouts');for(const f of files){v._validate(JSON.parse(fs.readFileSync(path.join(d,f),'utf8')),f)}console.log('Validated '+files.length+' layouts')""",cwd=stage)
+    run('node','-e',"""const fs=require('fs'),path=require('path'),L=require('./dist/cluster_themes/source/javascript/layouts');const v=Object.create(L.prototype);v.size=[1920,720];const d='apps/cluster_themes/hud/layouts';const files=fs.readdirSync(d).filter(x=>x.endsWith('.json'));if(!files.length)throw Error('No layouts');for(const f of files){v._validate(JSON.parse(fs.readFileSync(path.join(d,f),'utf8')),f)}console.log('Validated '+files.length+' layouts')""",cwd=stage)
     for d in [stage/APP,stage/'shared',stage/'kit/runtime']:
         for p in d.rglob('*.js'): run('node','--check',str(p),cwd=stage)
 def build(stage):
@@ -100,9 +100,9 @@ def main():
     save(SNAP/APP/'app.json',source)
     shutil.copyfile(ROOT/'branding/icon.png',SNAP/APP/'icon.png')
     candidate=OUT/'candidate';shutil.copytree(SNAP,candidate)
-    validate_layouts(orig);validate_layouts(candidate)
     # Validate upstream and adapted package and compare all executable JS.
     _,original_js=build(orig);artifact,modified_js=build(candidate)
+    validate_layouts(orig);validate_layouts(candidate)
     assert original_js==modified_js, 'Functional JavaScript changed'
     # Keep code snapshot unmodified by build; preserve upstream documentation and license.
     C.update(acceptedSha=sha,distributionVersion=mv,upstreamVersion=json.loads((orig/APP/'app.json').read_text())['version'])
