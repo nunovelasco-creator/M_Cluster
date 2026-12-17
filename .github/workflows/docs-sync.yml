@@ -52,12 +52,12 @@ jobs:
                   continue
               records.append(parts)
               if len(records)==8: break
-          lines=['<!-- M-DOCS:BEGIN -->','## Estado atual / Current status','',
-                 '> Secção gerada automaticamente a partir do código, releases e catálogo. Não implica validação física no MGU. As secções descritivas abaixo mantêm o histórico do projeto.','']
+          lines=['<!-- M-DOCS:BEGIN -->','## Current status','',
+                 '> Automatically generated from source, releases and catalog. This does not imply physical MGU validation. The descriptive sections below preserve project history.','']
           if records:
               sha,date,_=records[0]
-              lines.append('- **Última alteração na main:** '+link(sha[:8],'commit/'+sha)+' — '+date)
-          lines.append('- **Código e histórico:** '+link('Commits','commits/main')+' · '+link('Releases','releases')+' · '+link('Testes / Actions','actions'))
+              lines.append('- **Latest change on main:** '+link(sha[:8],'commit/'+sha)+' — '+date)
+          lines.append('- **Code and history:** '+link('Commits','commits/main')+' · '+link('Releases','releases')+' · '+link('Tests / Actions','actions'))
           specs={
               'M_Tube':['apps/m_tube/app.json','v2/package.json'],
               'M_Vision-AI-':['apps/m_vision/app.json'],
@@ -85,39 +85,39 @@ jobs:
               s=read_json(state)
               upstream=s.get('upstream',''); sha=s.get('commit','')
               if re.fullmatch(r'[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+',upstream) and re.fullmatch(r'[a-f0-9]{40}',sha):
-                  lines.append('- **Base upstream registada:** ['+sha[:8]+'](https://github.com/'+upstream+'/commit/'+sha+')')
+                  lines.append('- **Recorded upstream baseline:** ['+sha[:8]+'](https://github.com/'+upstream+'/commit/'+sha+')')
               if name=='M_FaultScanner' and s.get('version'):
-                  versions.append(('M_FaultScanner (baseline registada)',s['version'],'upstream-sync-state.json'))
+                  versions.append(('M_FaultScanner (recorded baseline)',s['version'],'upstream-sync-state.json'))
           if name=='M_Cluster' and Path('upstream.json').is_file():
               sha=read_json('upstream.json').get('acceptedSha')
               if sha and re.fullmatch(r'[a-f0-9]{40}',sha):
-                  lines.append('- **Base upstream registada:** ['+sha[:8]+'](https://github.com/bimmer-lab/apps/commit/'+sha+')')
+                  lines.append('- **Recorded upstream baseline:** ['+sha[:8]+'](https://github.com/bimmer-lab/apps/commit/'+sha+')')
           if versions:
-              lines+=['','### Versões no código / Source versions','','| Componente | Versão | Fonte |','|---|---|---|']
+              lines+=['','### Source versions','','| Component | Version | Source |','|---|---|---|']
               for title,v,p in versions:
-                  lines.append('| '+safe(title)+' | '+safe(v)+' | '+link('Manifesto','blob/main/'+p)+' |')
+                  lines.append('| '+safe(title)+' | '+safe(v)+' | '+link('Manifest','blob/main/'+p)+' |')
           if name=='M_STORE':
               catalog=read_json('catalog.json')
-              lines+=['','### Catálogo M_STORE — estado publicado','','| Aplicação / componente | Versão | Estado |','|---|---|---|']
+              lines+=['','### M_STORE catalog — published status','','| Application / component | Version | Status |','|---|---|---|']
               for c in catalog.get('components',[]):
-                  lines.append('| '+safe(c.get('title',c['id']))+' | '+safe(c['version'])+' | '+('Dependência' if c.get('kind')=='tool' else 'Disponível no catálogo')+' |')
+                  lines.append('| '+safe(c.get('title',c['id']))+' | '+safe(c['version'])+' | '+('Dependency' if c.get('kind')=='tool' else 'Available in catalog')+' |')
               for c in catalog.get('offers',[]):
-                  lines.append('| '+safe(c.get('title',c['id']))+' | — | '+safe(c.get('status','Pendente'))+' |')
-              lines+=['','[Catálogo JSON](catalog.json) · [Estado da sincronização](status.json) · [Política upstream](UPSTREAM_POLICY.md) · [Canal de instalação](https://github.com/'+repo+'/releases/tag/catalog)']
+                  lines.append('| '+safe(c.get('title',c['id']))+' | — | '+safe(c.get('status','Pending'))+' |')
+              lines+=['','[JSON catalog](catalog.json) · [Sync status](status.json) · [Upstream policy](UPSTREAM_POLICY.md) · [Installation channel](https://github.com/'+repo+'/releases/tag/catalog)']
           else:
-              lines+=['','### Publicações recentes / Recent releases','']
+              lines+=['','### Recent releases','']
               releases=json.loads(subprocess.check_output(['gh','api','repos/'+repo+'/releases?per_page=30'],text=True,timeout=60))
               public=[r for r in releases if not r.get('draft') and r.get('published_at') and r.get('tag_name')!='catalog']
               public.sort(key=lambda r:r['published_at'],reverse=True)
               if not public:
-                  lines.append('Ainda não há releases versionadas publicadas neste repositório.')
+                  lines.append('No versioned releases have been published in this repository yet.')
               for r in public[:5]:
                   tag=r['tag_name']; date=r['published_at'][:10]
-                  lines.append('- '+link(tag,'releases/tag/'+urllib.parse.quote(tag,safe=''))+' — '+safe(date)+(' · pré-release' if r.get('prerelease') else ''))
+                  lines.append('- '+link(tag,'releases/tag/'+urllib.parse.quote(tag,safe=''))+' — '+safe(date)+(' · pre-release' if r.get('prerelease') else ''))
               if any(r.get('tag_name')=='catalog' and not r.get('draft') for r in releases):
-                  lines.append('- '+link('Catálogo de instalação','releases/tag/catalog'))
-              lines.append('- [Consultar versões efetivamente disponíveis na M_STORE](https://github.com/'+owner+'/M_STORE#estado-atual--current-status)')
-          lines+=['','### Histórico recente / Recent changes','']
+                  lines.append('- '+link('Installation catalog','releases/tag/catalog'))
+              lines.append('- [See versions actually available in M_STORE](https://github.com/'+owner+'/M_STORE#current-status)')
+          lines+=['','### Recent changes','']
           for sha,date,subject in records:
               lines.append('- '+link(sha[:8],'commit/'+sha)+' · '+date+' — '+safe(subject))
           lines+=['','<!-- M-DOCS:END -->']
