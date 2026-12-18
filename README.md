@@ -1,13 +1,24 @@
 # M_Cluster
 
+<!-- M-PROJECT-UPDATE:BEGIN -->
+<img src="apps/cluster_themes/icon.png" alt="M_Cluster launcher icon" width="144" />
+
+## Latest project update — 2026-12-18
+
+The approved HD launcher and a qualified upstream snapshot are recorded in the source history. Central version 0.19.15 is available; shared renderer coexistence still requires physical validation. Use Off to restore the BMW instrument cluster.
+
+[Approved HD icon master](https://github.com/nunovelasco-creator/M_STORE/blob/main/branding/hd-352/M_Cluster.png) · [Source history](https://github.com/nunovelasco-creator/M_Cluster/commits/main) · [Releases](https://github.com/nunovelasco-creator/M_Cluster/releases)
+<!-- M-PROJECT-UPDATE:END -->
+
+
 <!-- M-DISTRIBUTION:BEGIN -->
 ## M_STORE distribution
 
-**Status checked on 2026-12-17:** Version **0.19.12** is present in the central catalog (ID `cluster_themes`). Shared renderer 2.9.11; physical coexistence remains unverified.
+**Status checked on 2026-12-18:** **M_Cluster 0.19.15** is present in the central catalog (installation ID `cluster_themes`). Available in catalog. The central package version may differ from the source release; catalog inclusion does not itself establish physical validation.
 
 [Current catalog](https://github.com/nunovelasco-creator/M_STORE/blob/main/catalog.json) · [Sync status](https://github.com/nunovelasco-creator/M_STORE/blob/main/status.json) · [Integration policy](https://github.com/nunovelasco-creator/M_STORE/blob/main/UPSTREAM_POLICY.md)
 
-The live catalog takes precedence over this dated snapshot. Catalog inclusion does not establish physical MGU validation.
+The live catalog takes precedence over this dated snapshot.
 <!-- M-DISTRIBUTION:END -->
 
 <!-- M-UPSTREAM-DOCS:BEGIN -->
